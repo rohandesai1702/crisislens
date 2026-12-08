@@ -1,0 +1,84 @@
+# CrisisLens Phase 3 — Python dependencies
+# -------------------------------------------
+# Baseline (CPU only, no GPU required):
+#   pip install -r requirements.txt
+#
+# Full DeBERTa fine-tuning (requires GPU):
+#   pip install -r requirements.txt -r requirements-gpu.txt
+
+# Core scientific stack
+numpy>=1.24,<3.0
+pandas>=1.5,<4.0
+scikit-learn>=1.2,<2.0   # Phase 3 baseline; >=1.5 removes multi_class from LR
+matplotlib>=3.6
+scipy>=1.10               # used by sklearn internally
+
+# Utilities
+tqdm>=4.64
+joblib>=1.2               # sklearn backend, usually installed with sklearn
+
+# Testing (dev only)
+# pytest>=7.0             # network-blocked in this sandbox; use run_tests_v3.py
+
+# ----------------------------------------------------------------
+# GPU / Transformer fine-tuning (install separately):
+# ----------------------------------------------------------------
+# transformers>=4.40       # DeBERTa v2 tokeniser + AutoModelForSeqClass
+# datasets>=2.18           # fast Dataset + map() for tokenisation
+# torch>=2.0               # CUDA-capable build recommended
+# accelerate>=0.28         # HF Trainer multi-GPU / mixed precision
+# sentencepiece>=0.1.99    # required by deberta-v3 tokeniser (SentencePiece)
+# protobuf>=3.20           # required by sentencepiece
+#
+# Install with:
+#   pip install transformers>=4.40 datasets torch accelerate sentencepiece protobuf
+
+# ----------------------------------------------------------------
+# Phase 4 — Clustering & Duplicate Detection (install separately)
+# ----------------------------------------------------------------
+# BGE-M3 embeddings (choose one backend):
+#   pip install FlagEmbedding          # preferred (handles BGE-M3 natively)
+#   pip install sentence-transformers  # fallback
+#
+# FAISS vector index:
+#   pip install faiss-cpu              # CPU build (always available)
+#   pip install faiss-gpu              # GPU build (Colab T4 compatible)
+#
+# BERTopic topic modelling:
+#   pip install bertopic umap-learn hdbscan
+#
+# Full Phase 4 install:
+#   pip install FlagEmbedding faiss-cpu bertopic umap-learn hdbscan
+
+# ----------------------------------------------------------------
+# Phase 5 — RAG Pipeline (install separately)
+# ----------------------------------------------------------------
+# LangChain orchestration layer:
+#   pip install langchain langchain-community
+#
+# Embedding model (same as Phase 4 — choose one backend):
+#   pip install FlagEmbedding          # preferred (BAAI/bge-m3 natively)
+#   pip install sentence-transformers  # fallback
+#
+# Vector store:
+#   pip install faiss-cpu              # CPU (always available)
+#   pip install faiss-gpu              # GPU (Colab T4)
+#
+# Free instruction-tuned LLM (no API key needed):
+#   pip install transformers sentencepiece accelerate
+#   # Downloads google/flan-t5-base (~300 MB) on first use.
+#   # For higher quality: meta-llama/Llama-3.2-1B-Instruct (~2.4 GB)
+#   #   → requires HF account + model access:
+#   #     https://huggingface.co/meta-llama/Llama-3.2-1B-Instruct
+#
+# Optional API-based LLMs (require API keys):
+#   pip install anthropic    # set ANTHROPIC_API_KEY
+#   pip install openai       # set OPENAI_API_KEY
+#
+# Full Phase 5 CPU install (free, no API key):
+#   pip install langchain langchain-community FlagEmbedding faiss-cpu \
+#               transformers sentencepiece accelerate
+#
+# Full Phase 5 GPU install (Colab):
+#   pip install langchain langchain-community FlagEmbedding faiss-gpu \
+#               transformers sentencepiece accelerate

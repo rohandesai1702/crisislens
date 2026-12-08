@@ -1,0 +1,16 @@
+column,type,nullable,description
+message_id,str,N,Surrogate ID: <split>_<zero-padded-index>. Stable across re-runs given same JSONL.
+tweet_text,str,N,Raw tweet text as in HumAID JSONL. Truncated ~140 chars; no tweet_id in this release.
+class_label,str,N,Ground-truth humanitarian category (10 classes).
+event_id,str,N,Inferred disaster event via keyword heuristics. ~37% = unknown_event.
+split,str,N,Original HumAID split (train/dev/test).
+clean_text,str,N,"Cleaned: RT prefix, URLs, @mentions removed; hashtags expanded; whitespace normalised."
+flag_is_retweet,bool,N,True if tweet_text starts with RT.
+flag_has_url,bool,N,True if tweet_text contains a URL.
+flag_short_text,bool,N,True if clean_text has < 3 tokens.
+flag_exact_dup,bool,N,"True if (tweet_text, class_label) is a duplicate. 6 rows removed."
+flag_text_only_dup,bool,N,True if same text maps to multiple labels (annotation conflict candidate).
+char_len_raw,int,N,Character count of tweet_text.
+char_len_clean,int,N,Character count of clean_text.
+token_count,int,N,Whitespace-split token count of clean_text.
+leakage_safe_split,str,N,Event-based partition (train/val/test). No event straddles splits. Use for experiments.

@@ -1,0 +1,13 @@
+Task,Metric,Value,Baseline,Delta,Notes
+Classification,Macro-F1,NOT_AVAILABLE,0.72,NOT_AVAILABLE,TF-IDF+LR on leakage-safe test split
+Classification,Weighted-F1,NOT_AVAILABLE,NOT_AVAILABLE,NOT_AVAILABLE,
+Classification,Accuracy,NOT_AVAILABLE,NOT_AVAILABLE,NOT_AVAILABLE,
+Classification,Error Cases,NOT_AVAILABLE,NOT_AVAILABLE,NOT_AVAILABLE,n=?
+Clustering,Duplicate F1 (TF-IDF),NOT_AVAILABLE,0.7,NOT_AVAILABLE,threshold=0.92
+Clustering,NMI vs class_label,NOT_AVAILABLE,0.2,NOT_AVAILABLE,External validity; labels required
+Clustering,Silhouette-2D,NOT_AVAILABLE,NOT_AVAILABLE,NOT_AVAILABLE,Internal cohesion on 2D UMAP
+Clustering,Outlier Rate,NOT_AVAILABLE,NOT_AVAILABLE,NOT_AVAILABLE,Fraction in BERTopic noise cluster -1
+RAG,Precision@8,NOT_AVAILABLE,0.4,NOT_AVAILABLE,
+RAG,Recall@8,NOT_AVAILABLE,NOT_AVAILABLE,NOT_AVAILABLE,
+RAG,MRR,NOT_AVAILABLE,NOT_AVAILABLE,NOT_AVAILABLE,
+RAG,Mean Unsupported Claims,NOT_AVAILABLE,NOT_AVAILABLE,NOT_AVAILABLE,

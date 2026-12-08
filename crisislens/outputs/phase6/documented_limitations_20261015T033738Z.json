@@ -1,0 +1,85 @@
+{
+  "failure_cases": [
+    {
+      "id": "F1",
+      "title": "Short / ambiguous tweets misclassified across semantic neighbours",
+      "description": "TF-IDF+LR confuses short tweets (\u22645 tokens) that overlap lexically across classes, e.g. 'people need help' triggers both 'requests_or_urgent_needs' and 'rescue_volunteering_or_donation_effort'. DeBERTa reduces but does not eliminate this error mode.",
+      "evidence": "Phase 3 per-class F1; error_cases CSV, top confusion pairs.",
+      "mitigation": "Requires >3 tokens filter or multi-label annotation."
+    },
+    {
+      "id": "F2",
+      "title": "High cosine similarity \u2260 identical incident",
+      "description": "Near-duplicate detection flags tweet pairs with cosine \u2265 0.92 as candidates for human review, not confirmed duplicates. Two tweets from different disaster events can share identical phrasing (e.g. 'flooding has affected thousands of families'). The candidate flag must never be treated as ground truth without verification.",
+      "evidence": "DuplicateDetector docstring; Phase 4 README.",
+      "mitigation": "Human review step mandatory before deduplication."
+    },
+    {
+      "id": "F3",
+      "title": "Extractive RAG summaries lack cross-document reasoning",
+      "description": "Extractive fallback mode concatenates retrieved snippets without synthesising them. When retrieved messages contradict each other (e.g. conflicting death toll estimates) the summary does not resolve the conflict, leaving the reader to judge. EvalMetrics unsupported_count=0 in extractive mode does not signal quality.",
+      "evidence": "RAGResult.mode field; EvalMetrics docstring caveats.",
+      "mitigation": "Use generative backend with explicit unknown-flagging prompt."
+    }
+  ],
+  "dataset_bias": [
+    {
+      "id": "B1",
+      "title": "English-language bias",
+      "description": "HumAID contains primarily English tweets. Crises in non-Anglophone regions (e.g. Cyclone Idai in Mozambique) are represented mainly through international media coverage rather than local survivor voices. This inflates coverage of infrastructure damage and deflates first-person need requests for non-English speakers."
+    },
+    {
+      "id": "B2",
+      "title": "Imbalanced class support in the 2k sample",
+      "description": "The humaid_sample_2k.csv subset has only 91 test rows; 'missing_or_found_people' has far fewer instances than 'not_humanitarian', making per-class F1 estimates for minority classes unreliable. Bootstrap confidence intervals should be reported on minority classes."
+    },
+    {
+      "id": "B3",
+      "title": "Event distribution not representative of all disaster types",
+      "description": "Training events are dominated by North American hurricanes and California wildfires. South Asian flood events and African cyclones appear only in the test split, introducing event-type distribution shift. F1 generalisation to, e.g., drought or conflict events is unvalidated."
+    }
+  ],
+  "resource_limits": [
+    {
+      "id": "R1",
+      "title": "BGE-M3 / GPU not available in sandbox",
+      "description": "FlagEmbedding (BGE-M3) and FAISS-GPU require a CUDA device and ~2 GB VRAM. This evaluation environment has no GPU, so BGE-M3 clustering and dense-retrieval RAG fall back to TF-IDF. All NOT_AVAILABLE entries for 'bge' duplicate detection and BERTopic metrics reflect this constraint, not model quality.",
+      "workaround": "Run full pipeline in Colab with T4 GPU (see COLAB_INSTRUCTIONS.md)."
+    },
+    {
+      "id": "R2",
+      "title": "Full HumAID JSONL not included in repository",
+      "description": "Raw HumAID JSONL files (~76 k rows) are not redistributed here. classification eval on the full dataset (macro-F1 \u2248 0.72 with TF-IDF+LR) requires the full processed CSV. The 2k sample has no class_label column and supports only limited evaluation.",
+      "workaround": "Download HumAID from asonam.cpsc.ucalgary.ca or contact authors."
+    },
+    {
+      "id": "R3",
+      "title": "LLM API keys optional; generative RAG not evaluated by default",
+      "description": "Generative RAG requires either a HF model download (flan-t5-base ~300 MB, Llama-3.2 ~2.4 GB) or an API key (ANTHROPIC_API_KEY / OPENAI_API_KEY). In the absence of these, the pipeline runs extractive mode. Comparative generative vs extractive metrics are therefore NOT_AVAILABLE in the default run.",
+      "workaround": "Set ANTHROPIC_API_KEY or OPENAI_API_KEY; see rag_pipeline.py header."
+    }
+  ],
+  "research_gaps": [
+    {
+      "id": "G1",
+      "title": "Cross-lingual crisis classification remains an open problem",
+      "evidence_base": "Existing work (Alam et al. 2021, HumAID paper; Crisis-BERT, 2022) demonstrates strong English F1 (\u22650.80 macro) but limited multilingual transfer. mBERT and XLM-R show 10\u201315 pp F1 drops on Spanish/French crisis tweets (Neppalli et al. 2018). CrisisLens currently processes English only.",
+      "gap": "No publicly available labelled crisis dataset covers Arabic, Swahili, or Bengali at scale. Existing multilingual models have not been fine-tuned on domain-specific humanitarian vocabulary.",
+      "suggested_direction": "Zero-shot cross-lingual transfer via XLM-R fine-tuned on HumAID English, evaluated on Arabic CrisisMMD subset (Alam et al. 2018). Alternatively, machine-translation augmentation of HumAID with back-translation consistency filtering."
+    },
+    {
+      "id": "G2",
+      "title": "Retrieval evaluation lacks scalable human annotation",
+      "evidence_base": "Corpus-derived EvalSamples (this module) use class-label proxies as relevance ground truth \u2014 a known limitation also found in early MS-MARCO construction (Nguyen et al. 2016). Precision@k and Recall@k computed against proxy labels conflate retrieval quality with label-taxonomy alignment.",
+      "gap": "No human-annotated relevance judgements exist for crisis-tweet RAG. The NOTE_ON_EVAL docstring in rag_pipeline.py explicitly documents this gap: relevant_ids are intentionally empty and require human annotation before P/R metrics are meaningful.",
+      "suggested_direction": "Crowdsourced annotation via crisis-experienced volunteers (e.g. Digital Humanitarian Network) using TREC-style pooling: run 5 queries \u00d7 top-20 retrieved messages per annotator, ~10 annotators, IAA via Fleiss \u03ba. Estimated effort: 2 annotation sprints \u00d7 4 hours."
+    },
+    {
+      "id": "G3",
+      "title": "Temporal concept drift across disaster events not modelled",
+      "evidence_base": "The leakage-safe event split reveals that test events (Cyclone Idai 2019, Pakistan Earthquake 2019) have different vocabulary distributions than training events (Harvey 2017, Kerala 2018). This distribution shift is documented in event_split_manifest.json. F1 on unseen event types is expected to degrade further for events not represented in the HumAID taxonomy (e.g. drought, conflict).",
+      "gap": "No continual-learning or domain-adaptation mechanism exists in the current pipeline. A model trained today and deployed on a 2025 disaster may encounter new terminology (e.g. social-platform slang) absent from 2015\u20132019 training data.",
+      "suggested_direction": "Evaluate catastrophic forgetting under a temporal stream of HumAID events (earliest \u2192 latest). Explore EWC (Kirkpatrick et al. 2017) or LoRA adapter fine-tuning on new events without full retraining. Establish a rolling-window benchmark: re-evaluate every 12 months using newly annotated crisis data from IFRC / UN OCHA tweet archives."
+    }
+  ]
+}

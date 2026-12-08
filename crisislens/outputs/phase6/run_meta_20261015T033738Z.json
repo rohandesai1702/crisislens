@@ -1,0 +1,9 @@
+{
+  "timestamp": "20261015T033738Z",
+  "dev_mode": true,
+  "processed_csv": "NOT_AVAILABLE",
+  "model_path": "NOT_AVAILABLE",
+  "python_version": "3.12.3 (main, Mar  3 2026, 12:15:18) [GCC 13.3.0]",
+  "skip_clustering": true,
+  "skip_rag": true
+}

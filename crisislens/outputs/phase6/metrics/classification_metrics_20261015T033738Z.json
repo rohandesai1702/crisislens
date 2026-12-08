@@ -1,0 +1,5 @@
+{
+  "mode": "classification",
+  "status": "NOT_AVAILABLE",
+  "reason": "class_label column missing from test_df. Supply the full HumAID-processed CSV to enable classification eval."
+}
